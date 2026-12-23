@@ -7,7 +7,8 @@ from airflow.models import Variable
 from airflow.operators.empty import EmptyOperator
 from airflow.operators.python import PythonOperator
 
-OWNER = "i.zolotunov"
+# Конфигурация DAG
+OWNER = "i.korsakov"
 DAG_ID = "raw_from_api_to_s3"
 
 # Используемые таблицы в DAG
@@ -31,6 +32,7 @@ args = {
     "retries": 3,
     "retry_delay": pendulum.duration(hours=1),
 }
+
 
 def get_dates(**context) -> tuple[str, str]:
     """"""
@@ -72,29 +74,30 @@ def get_and_transfer_api_data_to_s3(**context):
     con.close()
     logging.info(f"✅ Download for date success: {start_date}")
 
-    with DAG(
-            dag_id=DAG_ID,
-            schedule_interval="0 5 * * *",
-            default_args=args,
-            tags=["s3", "raw"],
-            description=SHORT_DESCRIPTION,
-            concurrency=1,
-            max_active_tasks=1,
-            max_active_runs=1,
-    ) as dag:
-        dag.doc_md = LONG_DESCRIPTION
 
-        start = EmptyOperator(
-            task_id="start",
-        )
+with DAG(
+    dag_id=DAG_ID,
+    schedule_interval="0 5 * * *",
+    default_args=args,
+    tags=["s3", "raw"],
+    description=SHORT_DESCRIPTION,
+    concurrency=1,
+    max_active_tasks=1,
+    max_active_runs=1,
+) as dag:
+    dag.doc_md = LONG_DESCRIPTION
 
-        get_and_transfer_api_data_to_s3 = PythonOperator(
-            task_id="get_and_transfer_api_data_to_s3",
-            python_callable=get_and_transfer_api_data_to_s3,
-        )
+    start = EmptyOperator(
+        task_id="start",
+    )
 
-        end = EmptyOperator(
-            task_id="end",
-        )
+    get_and_transfer_api_data_to_s3 = PythonOperator(
+        task_id="get_and_transfer_api_data_to_s3",
+        python_callable=get_and_transfer_api_data_to_s3,
+    )
 
-        start >> get_and_transfer_api_data_to_s3 >> end
+    end = EmptyOperator(
+        task_id="end",
+    )
+
+    start >> get_and_transfer_api_data_to_s3 >> end
