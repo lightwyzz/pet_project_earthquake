@@ -10,6 +10,7 @@ DAG_ID = "fct_avg_day_earthquake"
 
 # Используемые таблицы в DAG
 LAYER = "raw"
+
 SOURCE = "earthquake"
 SCHEMA = "dm"
 TARGET_TABLE = "fct_avg_day_earthquake"
