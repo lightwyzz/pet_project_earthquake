@@ -149,6 +149,7 @@ with DAG(
         task_id="start",
     )
 
+#Проверяет наличие файла с 1 дага  
     sensor_on_raw_layer = ExternalTaskSensor(
         task_id="sensor_on_raw_layer",
         external_dag_id="raw_from_api_to_s3",
